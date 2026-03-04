@@ -12,7 +12,7 @@ except ImportError:
     from langchain_classic.retrievers import EnsembleRetriever
 from langchain_community.embeddings import OllamaEmbeddings
 from langchain_core.documents import Document
-from graph import crag_graph   # Phase 1: LangGraph CRAG graph
+from graph import crag_graph   # LangGraph CRAG graph
 
 # Uses local ollama nomic-embed-text model — no torch/HuggingFace required
 embedding_model = OllamaEmbeddings(model="nomic-embed-text")
@@ -143,7 +143,7 @@ def process_uploaded_file(filename, content):
 
 def query_local_model(query, retriever):
     """
-    Phase 1 Upgrade: Delegates to the LangGraph CRAG graph instead of a linear call.
+    Delegates to the LangGraph CRAG graph instead of a linear call.
 
     Returns:
         answer (str)      — the generated text

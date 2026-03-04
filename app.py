@@ -65,7 +65,7 @@ query = st.text_input("What are you looking for?")
 
 if query and st.button("Ask AI"):
     
-    # ── UPLOADED DOCUMENTS (Phase 1: CRAG Agentic Flow) ──────────────────────────
+    # UPLOADED DOCUMENTS(CRAG Agentic Flow)
     if search_mode == "Uploaded Documents":
         if st.session_state.retriever:
             with st.spinner("🧠 Agent reasoning..."):
@@ -75,7 +75,7 @@ if query and st.button("Ask AI"):
             st.write(answer)
             st.divider()
 
-            # ── Agent Reasoning Trace ────────────────────────────────────────────
+            # Agent Reasoning Trace
             if grade_log:
                 relevant_count = sum(1 for g in grade_log if g["is_relevant"])
                 total_count = len(grade_log)
@@ -100,14 +100,14 @@ if query and st.button("Ask AI"):
                     else:
                         st.success("✅ All chunks passed grading. Answer generated from full context.")
 
-            # ── Source Chunks ────────────────────────────────────────────────────
+            # Source Chunks
             with st.expander("📄 View Source Chunks Used"):
                 for doc in sources:
                     st.info(doc.page_content)
         else:
             st.error("Please upload a document first.")
 
-    # ── LOCAL DISK SCOUT (unchanged) ─────────────────────────────────────────────
+    # LOCAL DISK SCOUT
     elif search_mode == "Local Disk Scout":
         from processor import extract_search_keyword
         

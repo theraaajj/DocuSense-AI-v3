@@ -1,10 +1,9 @@
 """
-graph.py — Phase 1 Agentic Brain Upgrade
+graph.py
 LangGraph CRAG (Corrective RAG) state machine for DocuSenseAI v2.
 
 Flow:
-  retrieve → grade_documents → generate        (if docs are relevant)
-                             ↘ rewrite_query → retrieve  (if all docs irrelevant, max 2 retries)
+  retrieve → grade_documents → generate (if docs are relevant) OR rewrite_query → retrieve  (if all docs irrelevant, max 2 retries)
 """
 
 import json
@@ -16,9 +15,7 @@ from langchain_core.documents import Document
 from langgraph.graph import StateGraph, END
 
 
-# ─────────────────────────────────────────────
-# 1. STATE — everything the graph passes around
-# ─────────────────────────────────────────────
+# STATE — everything the graph passes around
 class AgentState(TypedDict):
     query: str                  # current (possibly rewritten) query
     original_query: str         # never mutated — for display purposes
@@ -30,17 +27,13 @@ class AgentState(TypedDict):
     grade_log: List[dict]       # [{chunk_preview, is_relevant, reason}, ...]
 
 
-# ─────────────────────────────────────────────
-# 2. PYDANTIC SCHEMA — structured grader output
-# ─────────────────────────────────────────────
+# PYDANTIC SCHEMA — structured grader output
 class GradeOutput(BaseModel):
     is_relevant: bool = Field(description="True if the document chunk is relevant to the query")
     reason: str = Field(description="One sentence explaining why this chunk is or is not relevant")
 
 
-# ─────────────────────────────────────────────
-# 3. NODES
-# ─────────────────────────────────────────────
+# NODES
 
 def retrieve(state: AgentState) -> AgentState:
     """Search using the hybrid retriever (Semantic + BM25)."""
@@ -148,9 +141,7 @@ to match document content. Return ONLY the rewritten query, nothing else."""
     return {**state, "query": rewritten, "retries": new_retries}
 
 
-# ─────────────────────────────────────────────
-# 4. ROUTING LOGIC
-# ─────────────────────────────────────────────
+# ROUTING LOGIC
 def route_after_grading(state: AgentState) -> Literal["generate", "rewrite_query"]:
     """
     If any docs passed grading → generate.
@@ -166,9 +157,7 @@ def route_after_grading(state: AgentState) -> Literal["generate", "rewrite_query
         return "rewrite_query"
 
 
-# ─────────────────────────────────────────────
-# 5. BUILD & COMPILE THE GRAPH
-# ─────────────────────────────────────────────
+# BUILD & COMPILE THE GRAPH
 def build_crag_graph():
     graph = StateGraph(AgentState)
 

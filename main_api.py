@@ -67,7 +67,7 @@ async def query_ai(request: QueryRequest):
             raise HTTPException(status_code=400, detail="Please upload a document first.")
         
         answer, sources, grade_log = query_local_model(request.query, state.retriever)
-        # Convert sources (list of Document) to list of strings
+        # sources (list of Document) to list of strings
         source_texts = [doc.page_content for doc in sources]
         
         return QueryResponse(
